@@ -48,7 +48,7 @@
 
         <div id="tracks-popover" class="washi-popover washi-popover-left" hidden>
           <div class="popover-header">
-            <span class="popover-title">Default Tracks</span>
+            <span class="popover-title">Tracks &amp; Audius</span>
             <span class="mono popover-sub">LO-FI</span>
           </div>
           <div class="demo-list" role="group" aria-label="Built-in Lo-Fi Tracks">
@@ -62,6 +62,21 @@
               <span class="demo-name">Rainy Terrace</span>
               <span class="mono demo-bpm">82 BPM</span>
             </button>
+          </div>
+
+          <div class="audius-section">
+            <span class="swatch-label mono">AUDIUS STREAMING</span>
+            <form id="audius-form" class="audius-search-row">
+              <input id="audius-search" class="audius-input" type="search" placeholder="Search Audius..." autocomplete="off" />
+              <button class="audius-go-btn" type="submit" aria-label="Search Audius">→</button>
+            </form>
+            <div class="genre-chips" id="audius-chips">
+              <button type="button" class="genre-chip" data-query="Lo-Fi">Lo-Fi</button>
+              <button type="button" class="genre-chip" data-query="Chill">Chill</button>
+              <button type="button" class="genre-chip" data-query="Jazz">Jazz</button>
+              <button type="button" class="genre-chip" data-query="Anime">Anime</button>
+            </div>
+            <ul id="audius-results" class="audius-results"></ul>
           </div>
         </div>
       </div>
@@ -115,6 +130,25 @@
           </div>
 
           <div class="swatch-section">
+            <span class="swatch-label mono">FLOOR PROP</span>
+            <div class="theme-stepper">
+              <button id="prop-prev-btn" class="theme-arrow-btn" type="button" aria-label="Previous Floor Prop">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
+              </button>
+              <div class="theme-current">
+                <span id="prop-name" class="theme-current-name">Matcha Cup</span>
+              </div>
+              <button id="prop-next-btn" class="theme-arrow-btn" type="button" aria-label="Next Floor Prop">
+                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="swatch-section">
             <span class="swatch-label mono">CAT FUR</span>
             <div class="swatch-row" id="fur-swatches">
               <button class="swatch-btn active" data-fur="cream" style="--sw: #D5D3C7" title="Mochi Cream" type="button"></button>
@@ -154,6 +188,11 @@
             <span class="mono popover-sub">FX</span>
           </div>
 
+          <div class="filter-toggle-row">
+            <button id="blanket-btn" class="filter-pill-btn" type="button" aria-pressed="false">Under Blanket</button>
+            <button id="dreamy-btn" class="filter-pill-btn" type="button" aria-pressed="false">Dreamy / Slowed</button>
+          </div>
+
           <label class="slider-row">
             <span class="slider-label">Rain</span>
             <input id="rain-slider" class="washi-slider" type="range" min="0" max="100" value="0" />
@@ -174,7 +213,7 @@
   <div id="loader-overlay" class="loader-overlay">
     <div class="washi-pill loader-pill">
       <span class="mood-dot pulsing"></span>
-      <span class="mono">Loading mochi_beats.glb...</span>
+      <span class="mono">loading</span>
     </div>
   </div>
 

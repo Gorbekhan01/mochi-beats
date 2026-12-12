@@ -6,16 +6,40 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
    1. 6 Muted Palettes, Weather Particles & Popovers
    ============================================================ */
 const PALETTES = [
-  { id: "warm-stone", name: "Warm Stone", weather: "notes" },
-  { id: "sage-mist", name: "Sage Mist", weather: "stars" },
-  { id: "dusty-sky", name: "Dusty Sky", weather: "rain" },
-  { id: "soft-sand", name: "Soft Sand", weather: "notes" },
-  { id: "muted-lavender", name: "Muted Lavender", weather: "petals" },
-  { id: "pale-peach", name: "Pale Peach", weather: "petals" },
+  { id: "warm-stone", name: "Warm Stone", weather: "notes", defaultProp: 0 },
+  { id: "sage-mist", name: "Sage Mist", weather: "stars", defaultProp: 1 },
+  { id: "dusty-sky", name: "Dusty Sky", weather: "rain", defaultProp: 0 },
+  { id: "soft-sand", name: "Soft Sand", weather: "notes", defaultProp: 1 },
+  { id: "muted-lavender", name: "Muted Lavender", weather: "petals", defaultProp: 2 },
+  { id: "pale-peach", name: "Pale Peach", weather: "petals", defaultProp: 2 },
+];
+
+const FLOOR_PROPS = [
+  { id: "matcha", name: "Matcha Cup", key: "propMatcha" },
+  { id: "cactus", name: "Mini Cactus", key: "propCactus" },
+  { id: "dango", name: "Dango Plate", key: "propDango" },
+  { id: "none", name: "None", key: null },
 ];
 
 let currentPaletteIdx = 0;
+let currentPropIdx = 0;
 const themeNameEl = document.getElementById("theme-name");
+const propNameEl = document.getElementById("prop-name");
+
+function applyFloorProp(idx) {
+  currentPropIdx = idx;
+  const fp = FLOOR_PROPS[idx];
+  if (propNameEl) propNameEl.textContent = fp.name;
+  for (const item of FLOOR_PROPS) {
+    if (item.key && rig[item.key]) {
+      rig[item.key].visible = item.key === fp.key;
+    }
+  }
+}
+
+function stepFloorProp(delta) {
+  applyFloorProp((currentPropIdx + delta + FLOOR_PROPS.length) % FLOOR_PROPS.length);
+}
 
 function applyPalette(idx) {
   currentPaletteIdx = idx;
@@ -23,6 +47,7 @@ function applyPalette(idx) {
   document.body.dataset.theme = p.id;
   themeNameEl.textContent = p.name;
   initWeatherParticles(p.weather);
+  applyFloorProp(p.defaultProp);
 }
 
 function randomizePalette() {
@@ -82,6 +107,8 @@ document.addEventListener("click", (e) => {
 
 document.getElementById("theme-prev-btn").addEventListener("click", () => stepPalette(-1));
 document.getElementById("theme-next-btn").addEventListener("click", () => stepPalette(1));
+document.getElementById("prop-prev-btn").addEventListener("click", () => stepFloorProp(-1));
+document.getElementById("prop-next-btn").addEventListener("click", () => stepFloorProp(1));
 
 /* ============================================================
    2. Weather Particle Canvas & Waveform Horizon Canvas
@@ -207,7 +234,6 @@ function drawWaveformHorizon(timeData, isPlaying) {
 }
 
 resize2DCanvases();
-applyPalette(0);
 
 /* ============================================================
    3. Floating Hand-Drawn Ink FX (Hearts, Notes, Zzz)
@@ -219,6 +245,7 @@ const FX_SVGS = {
   note1: `<svg viewBox="0 0 24 28" width="18" height="21" fill="none" stroke="#1e1e1c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="21" rx="4.2" ry="3.2" transform="rotate(-18 8 21)"/><path d="M11.8 20 V5 C15 6.5 18 8.5 19 12"/></svg>`,
   note2: `<svg viewBox="0 0 32 28" width="22" height="19" fill="none" stroke="#1e1e1c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="7" cy="22" rx="3.8" ry="2.8" transform="rotate(-18 7 22)"/><ellipse cx="21" cy="19" rx="3.8" ry="2.8" transform="rotate(-18 21 19)"/><path d="M10.5 21 V6 L24.5 3.5 V18"/></svg>`,
   zzz: `<svg viewBox="0 0 28 24" width="20" height="17" fill="none" stroke="#1e1e1c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6 H12 L4 14 H12"/><path d="M16 11 H22 L16 17 H22"/></svg>`,
+  spiral: `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#1e1e1c" stroke-width="1.5" stroke-linecap="round"><path d="M12 12 m-1 0 a1 1 0 1 0 2 0 a2.5 2.5 0 1 0 -5 0 a4.5 4.5 0 1 0 9 0 a6.5 6.5 0 1 0 -13 0"/></svg>`,
 };
 
 function spawnInkFX(kind, screenX, screenY) {
@@ -281,11 +308,11 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NoToneMapping;
 
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(38, window.innerWidth / window.innerHeight, 0.1, 40);
-camera.position.set(0, 0.46, 1.82);
+const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 40);
+camera.position.set(0.06, 0.46, 1.88);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0, 0.30, 0);
+controls.target.set(0.06, 0.28, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.enablePan = false;
@@ -348,15 +375,22 @@ const rig = {
   catBody: null,
   eyesOpen: null,
   eyesClosed: null,
+  eyesDizzy: null,
   blush: null,
   headphones: null,
   leftEarcup: null,
   rightEarcup: null,
   chopsticks: null,
+  propMatcha: null,
+  matchaSteam: null,
+  propCactus: null,
+  propDango: null,
   pinchMeshes: [],
   rest: {},
   materials: {},
 };
+
+applyPalette(0);
 
 const FUR_PRESETS = {
   cream: { body: "#D5D3C7", shadow: "#9B8D76" },
@@ -428,11 +462,27 @@ gltfLoader.load(
     rig.catBody = model.getObjectByName("CatBody");
     rig.eyesOpen = model.getObjectByName("EyesOpen");
     rig.eyesClosed = model.getObjectByName("EyesClosed");
+    rig.eyesDizzy = model.getObjectByName("EyesDizzy");
     rig.blush = model.getObjectByName("Blush");
     rig.headphones = model.getObjectByName("Headphones");
     rig.leftEarcup = model.getObjectByName("LeftEarcup");
     rig.rightEarcup = model.getObjectByName("RightEarcup");
     rig.chopsticks = model.getObjectByName("Chopsticks");
+    rig.propMatcha = model.getObjectByName("PropMatcha");
+    rig.matchaSteam = model.getObjectByName("MatchaSteam");
+    rig.propCactus = model.getObjectByName("PropCactus");
+    rig.propDango = model.getObjectByName("PropDango");
+
+    // Position floor props closer to the cat's shadow on the ground plane (y = 0)
+    for (const prop of [rig.propMatcha, rig.propCactus, rig.propDango]) {
+      if (prop) {
+        prop.position.set(0.58, 0.0, -0.06);
+      }
+    }
+    // Angle Dango plate & skewer ~40° around Y-axis for clear side/three-quarter visibility
+    if (rig.propDango) {
+      rig.propDango.rotation.y += Math.PI * 0.22;
+    }
 
     // Collect morph-target meshes on CatBody (for PinchStretch)
     rig.pinchMeshes = [];
@@ -451,9 +501,16 @@ gltfLoader.load(
     }
 
     if (rig.eyesClosed) rig.eyesClosed.visible = false;
+    if (rig.eyesDizzy) rig.eyesDizzy.visible = false;
     if (rig.eyesOpen) rig.eyesOpen.visible = true;
-    if (rig.blush) rig.blush.visible = true;
+    if (rig.blush) rig.blush.visible = false;
     if (rig.chopsticks) rig.chopsticks.visible = false;
+    applyFloorProp(currentPropIdx);
+
+    if (rig.matchaSteam) {
+      rig.rest.steamPos = rig.matchaSteam.position.clone();
+      rig.rest.steamScale = rig.matchaSteam.scale.clone();
+    }
 
     if (rig.catBody) {
       rig.rest.bodyPos = rig.catBody.position.clone();
@@ -498,6 +555,9 @@ let lastPointerClientX = 0;
 let isPettingDown = false;
 let pettingUntil = 0;
 let lastHeartAt = 0;
+let tapTimes = [];
+let dizzyUntil = 0;
+let lastSpiralAt = 0;
 const mouseNDC = new THREE.Vector2(0, 0);
 const raycaster = new THREE.Raycaster();
 
@@ -535,11 +595,23 @@ function projectWorldToScreen(vec) {
 }
 
 function triggerPet(clientX, clientY, nowSec) {
-  pettingUntil = nowSec + 1.5;
+  // Snappy 500ms recovery after petting stops
+  pettingUntil = nowSec + 0.50;
   springs.squash.impulse(0.065);
   if (nowSec - lastHeartAt > 0.22) {
     lastHeartAt = nowSec;
     spawnInkFX("heart", clientX, clientY - 12);
+  }
+}
+
+function registerTapForDizzy(nowSec) {
+  tapTimes.push(nowSec);
+  tapTimes = tapTimes.filter((ts) => nowSec - ts <= 1.2);
+  if (tapTimes.length >= 5) {
+    tapTimes = [];
+    dizzyUntil = nowSec + 3.0;
+    springs.bodyRotZ.impulse(0.14);
+    springs.squash.impulse(0.08);
   }
 }
 
@@ -565,6 +637,7 @@ canvas.addEventListener("pointerdown", (e) => {
   } else {
     isPettingDown = true;
     controls.enabled = false;
+    registerTapForDizzy(clock.elapsedTime);
     triggerPet(e.clientX, e.clientY, clock.elapsedTime);
   }
 });
@@ -652,6 +725,7 @@ let isSeeking = false;
 
 const playlist = [];
 let currentTrackIdx = -1;
+let activeSource = "none"; // "none" | "demo" | "playlist" | "audius"
 let activeDemo = null;
 let isDemoPlaying = false;
 let demoElapsed = 0;
@@ -663,6 +737,14 @@ let nextNoteTime = 0;
 let rainGain = null;
 let vinylGain = null;
 let ambientStarted = false;
+
+// Live Lo-Fi Audio Filters
+let blanketFilter = null;
+let dryGain = null;
+let reverbNode = null;
+let reverbWetGain = null;
+let underBlanket = false;
+let dreamySlowed = false;
 
 function formatTime(sec) {
   if (!Number.isFinite(sec) || sec < 0) return "00:00";
@@ -682,18 +764,66 @@ function setMarqueeTitle(text) {
   });
 }
 
+function createReverbImpulse(ctx, seconds = 2.1, decay = 2.6) {
+  const len = Math.floor(ctx.sampleRate * seconds);
+  const impulse = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = impulse.getChannelData(ch);
+    for (let i = 0; i < len; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+  }
+  return impulse;
+}
+
+function applyAudioFilters() {
+  if (!audioCtx || !blanketFilter) return;
+  const now = audioCtx.currentTime;
+  blanketFilter.frequency.setTargetAtTime(underBlanket ? 480 : 22000, now, 0.06);
+  blanketFilter.Q.setTargetAtTime(underBlanket ? 1.2 : 0.7, now, 0.06);
+
+  if (reverbWetGain && dryGain) {
+    reverbWetGain.gain.setTargetAtTime(dreamySlowed ? 0.42 : 0.0, now, 0.08);
+    dryGain.gain.setTargetAtTime(dreamySlowed ? 0.78 : 1.0, now, 0.08);
+  }
+
+  audioEl.playbackRate = dreamySlowed ? 0.88 : 1.0;
+  if ("preservesPitch" in audioEl) audioEl.preservesPitch = !dreamySlowed;
+  if ("mozPreservesPitch" in audioEl) audioEl.mozPreservesPitch = !dreamySlowed;
+  if ("webkitPreservesPitch" in audioEl) audioEl.webkitPreservesPitch = !dreamySlowed;
+}
+
 function ensureAudioGraph() {
   if (!audioCtx) {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     audioCtx = new AudioContextClass();
     masterGain = audioCtx.createGain();
+    blanketFilter = audioCtx.createBiquadFilter();
+    blanketFilter.type = "lowpass";
+    blanketFilter.frequency.value = 22000;
+
+    dryGain = audioCtx.createGain();
+    dryGain.gain.value = 1.0;
+
+    reverbNode = audioCtx.createConvolver();
+    reverbNode.buffer = createReverbImpulse(audioCtx);
+    reverbWetGain = audioCtx.createGain();
+    reverbWetGain.gain.value = 0.0;
+
     analyser = audioCtx.createAnalyser();
     analyser.fftSize = 256;
     analyser.smoothingTimeConstant = 0.78;
     freqData = new Uint8Array(analyser.frequencyBinCount);
     timeData = new Uint8Array(analyser.fftSize);
-    masterGain.connect(analyser);
+
+    masterGain.connect(blanketFilter);
+    blanketFilter.connect(dryGain);
+    dryGain.connect(analyser);
+    blanketFilter.connect(reverbNode);
+    reverbNode.connect(reverbWetGain);
+    reverbWetGain.connect(analyser);
     analyser.connect(audioCtx.destination);
+    applyAudioFilters();
   }
   if (!sourceConnected) {
     const src = audioCtx.createMediaElementSource(audioEl);
@@ -754,6 +884,22 @@ function initAmbientNodes() {
   vinylSrc.connect(vinylFilter).connect(vinylGain).connect(audioCtx.destination);
   vinylSrc.start();
 }
+
+document.getElementById("blanket-btn").addEventListener("click", (e) => {
+  underBlanket = !underBlanket;
+  e.currentTarget.classList.toggle("active", underBlanket);
+  e.currentTarget.setAttribute("aria-pressed", String(underBlanket));
+  ensureAudioGraph();
+  applyAudioFilters();
+});
+
+document.getElementById("dreamy-btn").addEventListener("click", (e) => {
+  dreamySlowed = !dreamySlowed;
+  e.currentTarget.classList.toggle("active", dreamySlowed);
+  e.currentTarget.setAttribute("aria-pressed", String(dreamySlowed));
+  ensureAudioGraph();
+  applyAudioFilters();
+});
 
 document.getElementById("rain-slider").addEventListener("input", (e) => {
   const val = Number(e.target.value);
@@ -906,16 +1052,17 @@ function startDemoPlayback(demoId) {
   if (!audioEl.paused) audioEl.pause();
   stopDemoPlayback();
 
+  activeSource = "demo";
   activeDemo = demoId;
   isDemoPlaying = true;
   nextNoteTime = audioCtx.currentTime + 0.04;
   demoStep = Math.floor((demoElapsed / DEMO_DURATION) * 128);
 
   const track = DEMO_TRACKS[demoId];
-  const stepDur = 60 / track.bpm / 2;
-
   demoTimerId = setInterval(() => {
     if (!isDemoPlaying) return;
+    const speedFactor = dreamySlowed ? 0.88 : 1.0;
+    const stepDur = 60 / (track.bpm * speedFactor) / 2;
     while (nextNoteTime < audioCtx.currentTime + 0.14) {
       scheduleDemoStep(activeDemo, demoStep, nextNoteTime);
       nextNoteTime += stepDur;
@@ -931,15 +1078,93 @@ function startDemoPlayback(demoId) {
 
 demo1Btn.addEventListener("click", () => {
   demoElapsed = 0;
-  randomizePalette();
   startDemoPlayback(1);
   tracksPop.hidden = true;
   tracksBtn.setAttribute("aria-expanded", "false");
 });
 
+/* --- Audius Public API Search & Streaming --- */
+const audiusForm = document.getElementById("audius-form");
+const audiusInput = document.getElementById("audius-search");
+const audiusResults = document.getElementById("audius-results");
+const audiusChips = document.getElementById("audius-chips");
+
+async function searchAudiusTracks(query) {
+  const q = query.trim();
+  if (!q) return;
+  audiusResults.innerHTML = `<li class="audius-status mono">Searching Audius...</li>`;
+  try {
+    const url = `https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=MochiBeats`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const tracks = (json.data || []).slice(0, 6);
+    if (!tracks.length) {
+      audiusResults.innerHTML = `<li class="audius-status">No tracks found.</li>`;
+      return;
+    }
+    audiusResults.innerHTML = "";
+    tracks.forEach((track) => {
+      const li = document.createElement("li");
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "audius-track-btn";
+      const artist = track.user?.name || "Unknown Artist";
+      btn.innerHTML = `<span class="audius-track-title">${track.title}</span><span class="audius-track-artist">${artist}</span>`;
+      btn.addEventListener("click", () => streamAudiusTrack(track));
+      li.appendChild(btn);
+      audiusResults.appendChild(li);
+    });
+  } catch (err) {
+    console.warn("Audius search failed:", err);
+    audiusResults.innerHTML = `<li class="audius-status">Could not reach Audius API.</li>`;
+  }
+}
+
+async function streamAudiusTrack(track) {
+  stopDemoPlayback();
+  activeSource = "audius";
+  activeDemo = null;
+  currentTrackIdx = -1;
+  demo1Btn.classList.remove("active");
+  demo2Btn.classList.remove("active");
+  renderPlaylist();
+
+  audioEl.crossOrigin = "anonymous";
+  audioEl.src = `https://api.audius.co/v1/tracks/${track.id}/stream?app_name=MochiBeats`;
+  const artist = track.user?.name || "Audius";
+  setMarqueeTitle(`${track.title} — ${artist}`);
+  ensureAudioGraph();
+  applyAudioFilters();
+
+  tracksPop.hidden = true;
+  tracksBtn.setAttribute("aria-expanded", "false");
+
+  try {
+    await audioEl.play();
+    updatePlayUI(true);
+  } catch (err) {
+    console.warn("Audius stream failed:", err);
+    updatePlayUI(false);
+  }
+}
+
+audiusForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  searchAudiusTracks(audiusInput.value);
+});
+
+audiusChips.addEventListener("click", (e) => {
+  const chip = e.target.closest(".genre-chip");
+  if (!chip) return;
+  document.querySelectorAll(".genre-chip").forEach((c) => c.classList.remove("active"));
+  chip.classList.add("active");
+  audiusInput.value = chip.dataset.query;
+  searchAudiusTracks(chip.dataset.query);
+});
+
 demo2Btn.addEventListener("click", () => {
   demoElapsed = 0;
-  randomizePalette();
   startDemoPlayback(2);
   tracksPop.hidden = true;
   tracksBtn.setAttribute("aria-expanded", "false");
@@ -964,17 +1189,19 @@ function renderPlaylist() {
 async function playPlaylistTrack(idx) {
   if (idx < 0 || idx >= playlist.length) return;
   stopDemoPlayback();
+  activeSource = "playlist";
   activeDemo = null;
   demo1Btn.classList.remove("active");
   demo2Btn.classList.remove("active");
 
   currentTrackIdx = idx;
   const item = playlist[idx];
+  audioEl.removeAttribute("crossOrigin");
   audioEl.src = item.url;
   setMarqueeTitle(item.name);
   renderPlaylist();
-  randomizePalette();
   ensureAudioGraph();
+  applyAudioFilters();
 
   try {
     await audioEl.play();
@@ -1022,7 +1249,7 @@ nextBtn.addEventListener("click", () => {
 
 playPauseBtn.addEventListener("click", async () => {
   ensureAudioGraph();
-  if (activeDemo !== null) {
+  if (activeSource === "demo" && activeDemo !== null) {
     if (isDemoPlaying) {
       stopDemoPlayback();
       updatePlayUI(false);
@@ -1032,7 +1259,7 @@ playPauseBtn.addEventListener("click", async () => {
     return;
   }
 
-  if (playlist.length > 0) {
+  if (activeSource === "audius" || activeSource === "playlist") {
     if (audioEl.paused) {
       await audioEl.play();
       updatePlayUI(true);
@@ -1044,7 +1271,6 @@ playPauseBtn.addEventListener("click", async () => {
   }
 
   demoElapsed = 0;
-  randomizePalette();
   startDemoPlayback(1);
 });
 
@@ -1059,7 +1285,7 @@ audioEl.addEventListener("timeupdate", () => {
 });
 
 audioEl.addEventListener("ended", () => {
-  if (playlist.length > 1) {
+  if (activeSource === "playlist" && playlist.length > 1) {
     playPlaylistTrack((currentTrackIdx + 1) % playlist.length);
   } else {
     updatePlayUI(false);
@@ -1151,19 +1377,26 @@ function animate() {
   dragVelX = THREE.MathUtils.lerp(dragVelX, 0, 0.14);
 
   const isPetting = !chopstickMode && t < pettingUntil;
+  const isDizzy = !isPlaying && !chopstickMode && t < dizzyUntil;
   const liftAmt = springs.liftY.step(chopstickMode ? targetLiftY : 0, dtScale);
   const liftX = springs.liftX.step(chopstickMode ? targetLiftX : 0, dtScale);
 
-  // Blush visibility
+  // Blush visibility (fades within 500ms after petting stops; active during playback, lift, or dizzy)
   if (rig.blush) {
-    rig.blush.visible = true;
+    rig.blush.visible = Boolean(
+      isPlaying || isPetting || isDizzy || (chopstickMode && (liftAmt > 0.08 || isDraggingChopstick))
+    );
   }
 
-  // Always keep EyesClosed visible continuously while playing; only open + blink when paused & not petted/lifted
+  // Eye Expression State: Always EyesClosed during playback; EyesDizzy during 5-tap dizzy; EyesOpen + blink when idle
   if (rig.eyesOpen && rig.eyesClosed) {
     let showClosed = false;
+    let showDizzy = false;
+
     if (isPlaying || isPetting || (chopstickMode && (liftAmt > 0.08 || isDraggingChopstick))) {
       showClosed = true;
+    } else if (isDizzy) {
+      showDizzy = true;
     } else {
       if (t >= nextIdleBlinkAt) {
         idleBlinkUntil = t + 0.12;
@@ -1171,8 +1404,24 @@ function animate() {
       }
       showClosed = t < idleBlinkUntil;
     }
-    rig.eyesOpen.visible = !showClosed;
+    rig.eyesOpen.visible = !showClosed && !showDizzy;
     rig.eyesClosed.visible = showClosed;
+    if (rig.eyesDizzy) rig.eyesDizzy.visible = showDizzy;
+  }
+
+  // Floating ink spirals while dizzy
+  if (isDizzy && t - lastSpiralAt > 0.42 && rig.catBody) {
+    lastSpiralAt = t;
+    const scr = projectWorldToScreen(new THREE.Vector3((Math.random() - 0.5) * 0.2, 0.62, 0));
+    spawnInkFX("spiral", scr.x, scr.y);
+  }
+
+  // Audio-reactive MatchaSteam animation
+  if (rig.matchaSteam && rig.propMatcha?.visible && rig.rest.steamPos) {
+    const steamBoost = isPlaying ? 1.0 + bass * 0.55 + mid * 0.35 : 1.0;
+    rig.matchaSteam.scale.y = rig.rest.steamScale.y * (steamBoost + Math.sin(t * 2.4) * 0.08);
+    rig.matchaSteam.position.y = rig.rest.steamPos.y + Math.sin(t * 2.4) * 0.008;
+    rig.matchaSteam.rotation.y = Math.sin(t * 1.8) * 0.14;
   }
 
   // PinchStretch morph target
@@ -1225,6 +1474,12 @@ function animate() {
     targetRotY = mouseNDC.x * 0.08;
     // Negative squash = vertical stretch!
     targetSquash = -(0.04 + liftAmt * 0.34);
+  } else if (isDizzy) {
+    // Woozy circular head-swirl wobble
+    targetRotZ = Math.sin(t * 7.8) * 0.22;
+    targetRotX = Math.cos(t * 7.8) * 0.14;
+    targetRotY = Math.sin(t * 3.9) * 0.18;
+    targetSquash = Math.sin(t * 7.8) * 0.03;
   } else if (isPlaying) {
     targetRotX = 0.03 + bass * 0.22 + Math.sin(t * 7.2) * 0.025;
     targetRotZ = Math.sin(t * 3.6) * (0.045 + mid * 0.11);

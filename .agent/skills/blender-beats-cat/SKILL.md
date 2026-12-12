@@ -1,23 +1,28 @@
 ---
 name: blender-beats-cat
-description: Models an exact 2D-cel-shaded Japanese mochi cat matching the reference illustration (unified body/ears/paws/tail mesh, solid black white-rimmed eyes, pinch shape key, Beats headphones, and chopsticks) in Blender via MCP.
+description: Models the 2D-cel-shaded Japanese mochi cat (unified body/ears/paws/tail mesh, open/closed/dizzy eyes, pinch shape key, Beats headphones, chopsticks) plus minimal customizable floor props in Blender via MCP.
 ---
 
-# Exact Reference Mochi Cat, Beats Headphones & Chopsticks Guidelines
+# Mochi Cat, Beats Headphones, Chopsticks & Floor Props Guidelines
 
 ## 1. Unified Mochi Silhouette (Zero Detached Seams)
 - Clear all default objects (`Cube`, `Light`, `Camera`). Center at `(0, 0, 0)`, facing `-Y`, `+Z` up.
-- **Single Unified Mesh (`CatBody`)**: Build the entire mochi cat silhouette—chubby rounded body, two small soft rounded triangular ears on top-left/top-right, two tiny stubby drip-like paws at the bottom, and the chubby rounded bilobed tail hanging at the bottom-right—as **ONE single continuous watertight manifold mesh** (sculpt/extrude or boolean-union + voxel-remesh + smooth + `Subdivision Surface` level 2).
-- **Why Unified**: Applying a single inverted-hull `Solidify` outline (`thickness: 0.012`, `flip_normals: True`, `#1E1E1C`) to this single mesh produces one clean, continuous outer ink outline around the whole cat with zero black seams or internal artifacts around the ears, paws, or tail.
-- **Mochi Pinch Shape Key (`PinchStretch`)**: Add a Blender Shape Key named `PinchStretch` on `CatBody` that smoothly pulls the top-crown vertices upward into a soft pointed mochi peak where the chopsticks pinch the head.
+- **Single Unified Mesh (`CatBody`)**: Build the entire mochi cat silhouette—chubby rounded body, two small soft rounded triangular ears, two tiny stubby bottom paws, and the rounded bilobed tail on the bottom-right—as **ONE single unified watertight manifold mesh** (`Subdivision Surface` level 2) before applying a single thin outer inverted-hull `Solidify` outline (`thickness: 0.012`, `flip_normals: True`, `#1E1E1C`) so there are zero black seams around the ears or tail.
+- **Elastic Pinch Morph (`PinchStretch`)**: Add a Shape Key named `PinchStretch` on `CatBody` pulling the top-crown vertices upward into a soft mochi peak where the chopsticks pinch it.
 
-## 2. Exact Facial Features (No Moving Pupils)
-- `EyesOpen`: Two solid pure-black circular discs (`#111111`) each surrounded by a thin off-white outer ring (`#EAE8DF`), placed cleanly `0.008` in front of the lower-middle face surface so they never clip or Z-fight. Do NOT create separate sliding pupil meshes.
-- `EyesClosed`: Two cute curved dark-ink closed-eye arcs (`︶ ︶` or `> <`) in `#1E1E1C` at the exact same offset (`0.008`) for blinking, petting, and lift reactions.
+## 2. Facial Expressions (Zero Sliding Pupils)
+Create three distinct named eye states positioned cleanly `0.008` in front of the lower-middle face surface (never create separate sliding pupil meshes):
+- `EyesOpen`: Two solid pure-black circular discs (`#111111`) each surrounded by a thin off-white outer ring (`#EAE8DF`).
+- `EyesClosed`: Two cute curved happy closed-eye arcs (`︶ ︶`) in `#1E1E1C` at the exact same offset (`0.008`).
+- `EyesDizzy`: Two cute spiral swirl eyes (`@ @`) crafted from thin dark-ink spiral curves/tubes (`#1E1E1C`) at the exact same offset (`0.008`) for the 5-tap dizzy reaction.
 - `Blush`: Two soft coral-pink oval cheek patches (`#E89B93`) flush on the cheeks.
-- `NoseMouth` & `Whiskers`: One tiny upside-down Y/caret (`人`) centered just below the eyes, plus two delicate thin curved black whisker lines (`#1E1E1C`) extending outward past each cheek silhouette.
+- `NoseMouth` & `Whiskers`: Tiny upside-down Y nose-mouth (`人`) and two thin curved black whisker lines (`#1E1E1C`) per side.
 
-## 3. Beats Headphones & Interactive Chopsticks
-- `Headphones` (`LeftEarcup`, `RightEarcup`): Sleek minimalist matte Beats-style over-ear headphones hugging the head cleanly when music plays (hidden in Chopstick mode).
-- `Chopsticks`: Two long, slightly tapered minimalist bamboo-grey rods (`#B8B5A8` with thin `#1E1E1C` ink outline) entering diagonally at ~32 degrees from the upper-right so their tips pinch the top crown of `CatBody`.
-- Materials: Flat matte toon colors (`Roughness: 1.0`, `Specular: 0.0`) with warm light stone-grey top (`#D5D3C7`) and warm taupe lower shadow (`#9B8D76`). Apply transforms and export binary GLB to `models/cat_beats.glb`.
+## 3. Headphones, Chopsticks & Minimal Floor Props
+- `Headphones` (`LeftEarcup`, `RightEarcup`): Sleek minimalist matte Beats-style over-ear headphones hugging the head cleanly when music plays.
+- `Chopsticks`: Two long tapered bamboo-grey rods (`#B8B5A8` with thin `#1E1E1C` ink outline) entering diagonally from upper-right to pinch the top crown of `CatBody`.
+- **Minimal Floor Props** (placed neatly on the floor plane at `(0.95, 0.1, 0)` beside the cat's shadow, each with flat 2-tone cel shading and thin `#1E1E1C` ink outlines):
+  - `PropMatcha`: A small ceramic Japanese matcha teacup (`#8FA889` / `#6E8768`) with two delicate wavy ink steam wisps (`MatchaSteam`) rising above it.
+  - `PropCactus`: A tiny rounded ribbed cactus (`#7D9B76`) inside a mini terracotta pot (`#C4836A`).
+  - `PropDango`: A small minimal plate holding a skewer of three pastel hanami dango balls (pink `#E8A5B0`, white `#F2EFE9`, green `#9BB58E`).
+- Apply all transforms and export binary GLB to `models/cat_beats.glb`.

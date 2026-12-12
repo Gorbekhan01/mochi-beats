@@ -291,7 +291,158 @@ body {
 .washi-popover-left {
   right: auto;
   left: 0;
-  width: 236px;
+  width: 268px;
+}
+
+/* Audius Search & Genre Chips */
+.audius-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(30, 30, 28, 0.14);
+}
+
+.audius-search-row {
+  display: flex;
+  gap: 5px;
+}
+
+.audius-input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1.25px solid var(--ink);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.75rem;
+  outline: none;
+}
+
+.audius-go-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.25px solid var(--ink);
+  background: var(--ink);
+  color: var(--washi-solid);
+  font-size: 0.78rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.genre-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.genre-chip {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1.15px solid rgba(30, 30, 28, 0.35);
+  background: rgba(255, 255, 255, 0.5);
+  color: var(--ink);
+  font-size: 0.69rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.genre-chip:hover,
+.genre-chip.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--washi-solid);
+}
+
+.audius-results {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 155px;
+  overflow-y: auto;
+}
+
+.audius-results:empty {
+  display: none;
+}
+
+.audius-track-btn {
+  width: 100%;
+  text-align: left;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(30, 30, 28, 0.16);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ink);
+  font-family: inherit;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.audius-track-btn:hover {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: var(--ink);
+}
+
+.audius-track-title {
+  font-size: 0.74rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.audius-track-artist {
+  font-size: 0.66rem;
+  opacity: 0.65;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.audius-status {
+  font-size: 0.7rem;
+  opacity: 0.65;
+  padding: 4px 2px;
+}
+
+/* Live Lo-Fi Filter Pills in Ambient Mixer */
+.filter-toggle-row {
+  display: flex;
+  gap: 6px;
+}
+
+.filter-pill-btn {
+  flex: 1;
+  padding: 6px 8px;
+  border-radius: 999px;
+  border: 1.25px solid var(--ink);
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 0.71rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.filter-pill-btn:hover {
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.filter-pill-btn.active {
+  background: var(--ink);
+  color: var(--washi-solid);
+}
+
+.filter-pill-btn:active {
+  transform: translate(1px, 1px);
 }
 
 .washi-popover[hidden] {
