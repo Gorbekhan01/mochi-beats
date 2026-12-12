@@ -790,6 +790,34 @@ body {
   opacity: 0.65;
 }
 
+#play-pause-btn svg[hidden] {
+  display: none;
+}
+
+/* ====================================================
+   Bottom-Left GitHub Credit Pill
+   ==================================================== */
+.github-credit {
+  position: fixed;
+  bottom: 16px;
+  left: 16px;
+  z-index: 12;
+  padding: 6px 12px;
+  font-size: 0.72rem;
+  text-decoration: none;
+  gap: 6px;
+  opacity: 0.88;
+}
+
+.github-credit:hover {
+  background: rgba(255, 255, 255, 0.82);
+  opacity: 1;
+}
+
+.github-credit:active {
+  transform: translate(1px, 1px);
+}
+
 @media (max-width: 600px) {
   .hud-top {
     top: 12px;

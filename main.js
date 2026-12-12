@@ -893,6 +893,7 @@ function stopDemoPlayback() {
 function updatePlayUI(playing) {
   iconPlay.hidden = playing;
   iconPause.hidden = !playing;
+  playPauseBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
   // Automatically retract Chopsticks when music plays; enable Chopstick button when paused
   if (playing && chopstickMode) {
     setChopstickMode(false);
