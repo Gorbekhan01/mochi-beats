@@ -1674,7 +1674,7 @@ async function exportPostcardPNG() {
   // 6. Bottom-Right Custom Mark (./svg/mark.svg only, prominent size)
   const rightEdge = W - pad - 36;
   if (markImg) {
-    const markW = 152;
+    const markW = 180;
     const markH = markW * ((markImg.naturalHeight || 427) / (markImg.naturalWidth || 679));
     ctx.drawImage(markImg, rightEdge - markW, H - pad - 32 - markH, markW, markH);
   }
