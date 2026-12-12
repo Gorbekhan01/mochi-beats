@@ -969,6 +969,31 @@ body {
   transform: translate(1px, 1px);
 }
 
+/* ====================================================
+   Camera Shutter Flash Feedback
+   ==================================================== */
+.shutter-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #ffffff;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shutter-flash.flash {
+  animation: shutterBlink 0.26s ease-out forwards;
+}
+
+@keyframes shutterBlink {
+  0% {
+    opacity: 0.72;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @media (max-width: 600px) {
   .hud-top {
     top: 12px;

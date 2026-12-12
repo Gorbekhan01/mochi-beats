@@ -321,13 +321,13 @@ controls.maxDistance = 3.5;
 controls.maxPolarAngle = Math.PI * 0.55;
 controls.update();
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.76));
-const keyLight = new THREE.DirectionalLight(0xfffcf5, 1.12);
+scene.add(new THREE.AmbientLight(0xffffff, 0.90));
+const keyLight = new THREE.DirectionalLight(0xfffcf5, 0.95);
 keyLight.position.set(2.2, 3.6, 2.8);
 scene.add(keyLight);
 
-// 2-step DataTexture gradient map for flat 2-tone cel shading
-const gradData = new Uint8Array([192, 255]);
+// 2-step DataTexture gradient map for soft pastel 2-tone cel shading
+const gradData = new Uint8Array([218, 255]);
 const toonGradient = new THREE.DataTexture(gradData, 2, 1, THREE.RedFormat);
 toonGradient.minFilter = THREE.NearestFilter;
 toonGradient.magFilter = THREE.NearestFilter;
@@ -393,10 +393,10 @@ const rig = {
 applyPalette(0);
 
 const FUR_PRESETS = {
-  cream: { body: "#D5D3C7", shadow: "#9B8D76" },
-  ginger: { body: "#E2A878", shadow: "#B56B3D" },
-  charcoal: { body: "#4A4945", shadow: "#2E2D2A" },
-  calico: { body: "#F2EDE2", shadow: "#C97A4B" },
+  cream: { body: "#D5D3C7", shadow: "#B5AA96" },
+  ginger: { body: "#E2A878", shadow: "#C78D65" },
+  charcoal: { body: "#4A4945", shadow: "#393834" },
+  calico: { body: "#F2EDE2", shadow: "#D4936A" },
 };
 
 const BEATS_PRESETS = {
@@ -473,17 +473,6 @@ gltfLoader.load(
     rig.propCactus = model.getObjectByName("PropCactus");
     rig.propDango = model.getObjectByName("PropDango");
 
-    // Position floor props closer to the cat's shadow on the ground plane (y = 0)
-    for (const prop of [rig.propMatcha, rig.propCactus, rig.propDango]) {
-      if (prop) {
-        prop.position.set(0.58, 0.0, -0.06);
-      }
-    }
-    // Angle Dango plate & skewer ~40° around Y-axis for clear side/three-quarter visibility
-    if (rig.propDango) {
-      rig.propDango.rotation.y += Math.PI * 0.22;
-    }
-
     // Collect morph-target meshes on CatBody (for PinchStretch)
     rig.pinchMeshes = [];
     if (rig.catBody) {
@@ -505,6 +494,7 @@ gltfLoader.load(
     if (rig.eyesOpen) rig.eyesOpen.visible = true;
     if (rig.blush) rig.blush.visible = false;
     if (rig.chopsticks) rig.chopsticks.visible = false;
+    applyFurPreset("cream");
     applyFloorProp(currentPropIdx);
 
     if (rig.matchaSteam) {
@@ -1532,3 +1522,170 @@ function animate() {
 }
 
 animate();
+
+/* ============================================================
+   9. Minimal Japanese Postcard Snapshot Export (1200x1500 PNG)
+   ============================================================ */
+const snapshotBtn = document.getElementById("snapshot-btn");
+const shutterFlash = document.getElementById("shutter-flash");
+
+let markImage = null;
+let markLoaded = false;
+
+function preloadMarkSvg() {
+  const img = new Image();
+  img.onload = () => {
+    markImage = img;
+    markLoaded = true;
+  };
+  img.src = "./svg/mark.svg";
+}
+preloadMarkSvg();
+
+function loadMarkOnDemand() {
+  if (markLoaded && markImage) return Promise.resolve(markImage);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      markImage = img;
+      markLoaded = true;
+      resolve(img);
+    };
+    img.onerror = () => resolve(null);
+    img.src = "./svg/mark.svg";
+  });
+}
+
+function loadImageFromSrc(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+function drawTruncatedText(ctx, text, x, y, maxWidth) {
+  let out = text;
+  if (ctx.measureText(out).width <= maxWidth) {
+    ctx.fillText(out, x, y);
+    return;
+  }
+  while (out.length > 1 && ctx.measureText(`${out}…`).width > maxWidth) {
+    out = out.slice(0, -1);
+  }
+  ctx.fillText(`${out}…`, x, y);
+}
+
+async function exportPostcardPNG() {
+  // Trigger subtle shutter flash feedback
+  shutterFlash.classList.remove("flash");
+  void shutterFlash.offsetWidth;
+  shutterFlash.classList.add("flash");
+
+  // Render exact current Three.js frame synchronously right before capture
+  renderer.render(scene, camera);
+  const threeDataUrl = renderer.domElement.toDataURL("image/png");
+
+  const [threeImg, markImg] = await Promise.all([
+    loadImageFromSrc(threeDataUrl),
+    loadMarkOnDemand(),
+  ]);
+
+  const W = 1200;
+  const H = 1500;
+  const offscreen = document.createElement("canvas");
+  offscreen.width = W;
+  offscreen.height = H;
+  const ctx = offscreen.getContext("2d");
+
+  // 1. Active Theme Background Gradient
+  const styles = getComputedStyle(document.body);
+  const bgTop = styles.getPropertyValue("--bg-top").trim() || "#ece8de";
+  const bgBottom = styles.getPropertyValue("--bg-bottom").trim() || "#dfd9cc";
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, bgTop);
+  grad.addColorStop(1, bgBottom);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Subtle Washi-Paper Texture
+  ctx.save();
+  for (let i = 0; i < 4200; i++) {
+    const px = Math.random() * W;
+    const py = Math.random() * H;
+    const alpha = Math.random() * 0.038;
+    ctx.fillStyle = i % 2 === 0 ? `rgba(30, 30, 28, ${alpha})` : `rgba(255, 255, 255, ${alpha * 1.4})`;
+    ctx.fillRect(px, py, 1.5, 1.5);
+  }
+  ctx.restore();
+
+  // 3. Thin #1E1E1C Inner Ink Border Frame & Subtle Horizon Line
+  const pad = 48;
+  ctx.strokeStyle = "#1E1E1C";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+  const horizonY = Math.round(H * 0.64);
+  ctx.save();
+  ctx.strokeStyle = "rgba(30, 30, 28, 0.24)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(pad + 28, horizonY);
+  ctx.lineTo(W - pad - 28, horizonY);
+  ctx.stroke();
+  ctx.restore();
+
+  // 4. Composite Captured 3D Cat + Floor Prop Centered inside Frame
+  const frameW = W - pad * 2;
+  const frameH = H - pad * 2 - 140;
+  const imgAspect = threeImg.width / threeImg.height;
+  let drawW = frameW * 1.06;
+  let drawH = drawW / imgAspect;
+  if (drawH < frameH * 0.85) {
+    drawH = frameH * 0.92;
+    drawW = drawH * imgAspect;
+  }
+  const drawX = (W - drawW) * 0.5;
+  const drawY = pad + (frameH - drawH) * 0.5 + 36;
+
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(pad + 2, pad + 2, W - pad * 2 - 4, H - pad * 2 - 4);
+  ctx.clip();
+  ctx.drawImage(threeImg, drawX, drawY, drawW, drawH);
+  ctx.restore();
+
+  // 5. Bottom-Left Metadata (Track Title & Artist, or "Quiet Washi Session")
+  const isPlayingNow = Boolean(
+    analyser && ((activeDemo !== null && isDemoPlaying) || (!audioEl.paused && !audioEl.ended))
+  );
+  const trackMeta = isPlayingNow ? trackTitleEl.textContent.trim() : "Quiet Washi Session";
+
+  ctx.fillStyle = "#1E1E1C";
+  ctx.textBaseline = "alphabetic";
+  ctx.font = '400 22px "Space Mono", monospace';
+  drawTruncatedText(ctx, trackMeta, pad + 36, H - pad - 42, 640);
+
+  ctx.fillStyle = "rgba(30, 30, 28, 0.58)";
+  ctx.font = '400 16px "Space Mono", monospace';
+  ctx.fillText(PALETTES[currentPaletteIdx].name.toUpperCase(), pad + 36, H - pad - 76);
+
+  // 6. Bottom-Right Custom Mark (./svg/mark.svg only, prominent size)
+  const rightEdge = W - pad - 36;
+  if (markImg) {
+    const markW = 152;
+    const markH = markW * ((markImg.naturalHeight || 427) / (markImg.naturalWidth || 679));
+    ctx.drawImage(markImg, rightEdge - markW, H - pad - 32 - markH, markW, markH);
+  }
+
+  // 7. Automatic PNG Download
+  const link = document.createElement("a");
+  link.download = "mochibeats-postcard.png";
+  link.href = offscreen.toDataURL("image/png");
+  link.click();
+}
+
+snapshotBtn.addEventListener("click", () => {
+  exportPostcardPNG().catch((err) => console.error("Postcard export failed:", err));
+});
