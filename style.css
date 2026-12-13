@@ -994,6 +994,13 @@ body {
   }
 }
 
+@media (max-width: 780px) {
+  .github-credit {
+    bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    left: 14px;
+  }
+}
+
 @media (max-width: 600px) {
   .hud-top {
     top: 12px;
@@ -1013,5 +1020,12 @@ body {
   .player-bar {
     padding: 8px 10px;
     gap: 7px;
+  }
+
+  .github-credit {
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    padding: 5px 10px;
+    font-size: 0.68rem;
   }
 }
