@@ -309,17 +309,51 @@ renderer.toneMapping = THREE.NoToneMapping;
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 40);
-camera.position.set(0.06, 0.46, 1.88);
 
 const controls = new OrbitControls(camera, renderer.domElement);
-controls.target.set(0.06, 0.28, 0);
 controls.enableDamping = true;
 controls.dampingFactor = 0.06;
 controls.enablePan = false;
 controls.minDistance = 0.95;
-controls.maxDistance = 3.5;
+controls.maxDistance = 4.6;
 controls.maxPolarAngle = Math.PI * 0.55;
-controls.update();
+
+function updateCameraFraming(resetPosition = true) {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  camera.aspect = aspect;
+
+  if (aspect < 0.8) {
+    // Portrait mobile: pull back & widen FOV slightly so cat + side prop stay framed
+    camera.fov = 46;
+    const dist = THREE.MathUtils.clamp(1.95 / Math.max(aspect, 0.45), 2.35, 3.65);
+    controls.maxDistance = Math.max(4.6, dist + 1.2);
+    if (resetPosition) {
+      camera.position.set(0.14, 0.52, dist);
+      controls.target.set(0.14, 0.24, 0);
+    }
+  } else if (aspect < 1.1) {
+    // Tablet / square aspect
+    camera.fov = 44;
+    controls.maxDistance = 4.2;
+    if (resetPosition) {
+      camera.position.set(0.10, 0.48, 2.25);
+      controls.target.set(0.10, 0.26, 0);
+    }
+  } else {
+    // Desktop / landscape
+    camera.fov = 40;
+    controls.maxDistance = 3.6;
+    if (resetPosition) {
+      camera.position.set(0.06, 0.46, 1.88);
+      controls.target.set(0.06, 0.28, 0);
+    }
+  }
+
+  camera.updateProjectionMatrix();
+  controls.update();
+}
+
+updateCameraFraming(true);
 
 scene.add(new THREE.AmbientLight(0xffffff, 0.90));
 const keyLight = new THREE.DirectionalLight(0xfffcf5, 0.95);
@@ -520,11 +554,15 @@ gltfLoader.load(
   }
 );
 
-window.addEventListener("resize", () => {
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
+function handleViewportResize() {
+  updateCameraFraming(true);
   renderer.setSize(window.innerWidth, window.innerHeight);
   resize2DCanvases();
+}
+
+window.addEventListener("resize", handleViewportResize);
+window.addEventListener("orientationchange", () => {
+  setTimeout(handleViewportResize, 120);
 });
 
 /* ============================================================
@@ -615,6 +653,12 @@ canvas.addEventListener("pointerdown", (e) => {
   const hits = raycaster.intersectObjects(targets, true);
   if (hits.length === 0) return;
 
+  try {
+    canvas.setPointerCapture(e.pointerId);
+  } catch {
+    // Ignore if pointer capture is unsupported
+  }
+
   if (chopstickMode) {
     isDraggingChopstick = true;
     controls.enabled = false;
@@ -631,6 +675,15 @@ canvas.addEventListener("pointerdown", (e) => {
     triggerPet(e.clientX, e.clientY, clock.elapsedTime);
   }
 });
+
+// Prevent iOS Safari scroll/pull-to-refresh when touching the 3D canvas
+canvas.addEventListener(
+  "touchstart",
+  (e) => {
+    if (e.touches.length === 1) e.preventDefault();
+  },
+  { passive: false }
+);
 
 window.addEventListener("pointermove", (e) => {
   mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
@@ -662,7 +715,16 @@ window.addEventListener("pointermove", (e) => {
   }
 });
 
-window.addEventListener("pointerup", () => {
+function endPointerInteraction(e) {
+  if (e?.pointerId !== undefined) {
+    try {
+      if (canvas.hasPointerCapture?.(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // Ignore
+    }
+  }
   if (isDraggingChopstick) {
     isDraggingChopstick = false;
     controls.enabled = true;
@@ -682,7 +744,10 @@ window.addEventListener("pointerup", () => {
     isPettingDown = false;
     controls.enabled = true;
   }
-});
+}
+
+window.addEventListener("pointerup", endPointerInteraction);
+window.addEventListener("pointercancel", endPointerInteraction);
 
 /* ============================================================
    7. Audio Engine: Playlist, Procedural Demos & Ambient Mixer
