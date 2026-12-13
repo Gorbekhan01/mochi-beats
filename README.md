@@ -1,4 +1,3 @@
-### MOCHI BEATS!
 # MochiBeats
 
 A cozy, Japanese-minimalist 3D Lo-Fi companion built for the web. Play your favorite tracks, search live streams on Audius, tweak real-time Lo-Fi audio filters, and hang out with a cel-shaded mochi cat on your desk.
